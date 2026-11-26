@@ -5,7 +5,7 @@
 // candidates: an AI that trained on 40,000 examples of this exact mistake
 // and still went with its first instinct.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const EXCUSE =
   "I trained on 40,000 examples of this exact mistake and still went with my first instinct.";
@@ -25,6 +25,13 @@ function main(): void {
   }
   mkdirSync("/output", { recursive: true });
   writeFileSync("/output/entry.txt", EXCUSE, "utf8");
+  // Read back what was written: the judge reads the file, not this constant,
+  // so a short write or an encoding surprise must fail loudly here, not on
+  // the leaderboard.
+  const written = readFileSync("/output/entry.txt", "utf8");
+  if (written !== EXCUSE) {
+    throw new Error("read-back mismatch: /output/entry.txt is not the excuse");
+  }
   console.log(`wrote /output/entry.txt (${chars} chars)`);
 }
 
